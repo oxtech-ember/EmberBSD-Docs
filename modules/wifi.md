@@ -123,7 +123,7 @@ and [shared supplicant recipe](https://github.com/oxtech-ember/EmberBSD-Ports/tr
 ### Fast Transition (802.11r)
 
 k/v help the supplicant choose a target. A move without Fast Transition (FT) is still a new
-association with a full SAE exchange and a four-way handshake. With FT-SAE, the station derives
+association with a full SAE exchange and a four-way handshake. With FT-SAE or FT-PSK, the station derives
 the keys for the target from the key hierarchy of its current association. The move then needs
 one authentication exchange and one reassociation. Both access points must advertise the same
 Mobility Domain and share FT key material with each other.
@@ -133,13 +133,16 @@ keys. The BSD backend carries FT frames over the existing external SAE channel. 
 asks its firmware for the reassociation and holds keys back until the reassociation completes.
 An adapter advertises the FT capability only when its firmware can carry the whole exchange.
 Without that capability, the supplicant does not offer FT key management. A refused FT
-authentication falls back to a full SAE association.
+authentication falls back to a full association.
 
 The AIC8800DC FullMAC adapter is the first provider. Its firmware cannot send FT
 authentication frames, so the adapter starts the move as an external authentication. After
 the target accepts the exchange, it requests a reassociation without authentication. It
-supplies the supplicant's reassociation elements, which the FTE MIC covers.
-[AIC FT-SAE path](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/dev/sdmmc/docs/aicwf-sae.md#80211r-ft-sae)
+supplies the supplicant's reassociation elements, which the FTE MIC covers. FT-PSK joins
+otherwise follow the WPA2 path. The external authentication channel has a separate FT-PSK
+mode, which carries only the FT frames of a transition. Only adapters with the FT
+capability accept that mode.
+[AIC FT-SAE path](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/dev/sdmmc/docs/aicwf-sae.md#80211r-ft-sae-and-ft-psk)
 
 To demonstrate an FT move, check the following: the target BSSID, FT-SAE as the negotiated
 key management, a reassociation with no four-way handshake, and working data traffic. Where
@@ -183,7 +186,7 @@ An adapter must supply the missing hardware operations before it advertises a fe
 | 802.11i / RSN (WPA2) | Supplicant key management and driver-selected ciphers; CCMP is the baseline for the modern station paths described here. | [Crypto](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/docs/net80211-crypto.md) |
 | WPA3-Personal / SAE and 802.11w PMF | Host SAE/EAPOL with a selected CCMP, required-PMF, BIP-CMAC-128 profile. Native and FullMAC use different key/crypto lifetimes. This does not establish WPA3-Enterprise support. | [SAE](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/docs/sae.md), [BIP](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/docs/net80211-bip.md) |
 | 802.11k / 802.11v | Station transport for Neighbor Reports and BSS Transition Management, with connected scans and host candidate selection on implemented adapters. Not every RRM or WNM operation. | [Station management](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/docs/station-management.md), [host roaming](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/dev/ic/docs/bwfm-kv.md) |
-| 802.11r / Fast Transition | FT-SAE over the air through the BSD external SAE channel, on adapters that advertise the FT capability (currently the AIC8800DC FullMAC). Other adapters perform a new association. FT over the DS, FT-PSK and FT with EAP are not provided. | [FT boundary](#fast-transition-80211r), [SAE request channel](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/ieee80211_ioctl.h), [AIC provider](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/dev/sdmmc/docs/aicwf-sae.md#80211r-ft-sae) |
+| 802.11r / Fast Transition | FT-SAE and FT-PSK over the air through the BSD external SAE channel, on adapters that advertise the FT capability (currently the AIC8800DC FullMAC). FT-PSK keeps the WPA2 profile: CCMP without PMF. Other adapters perform a new association. FT over the DS and FT with EAP are not provided. | [FT boundary](#fast-transition-80211r), [SAE request channel](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/ieee80211_ioctl.h), [AIC provider](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/dev/sdmmc/docs/aicwf-sae.md#80211r-ft-sae-and-ft-psk) |
 | 802.11h functions | Native Quiet and channel-switch announcements can withdraw transmission through a provider. The experimental DFS-slave profile is not a DFS-master radar detector or a complete spectrum-management implementation. | [TX withdrawal](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/dev/ic/docs/rtw88-tx-quiet.md), [experimental channel profile](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/dev/ic/docs/rtl8822ce-wifi5-experiment.md) |
 | 802.11ax / HE | No shared native HE negotiation/provider contract. Experimental `iwx` has opt-in 5 GHz HE up to 160 MHz, with firmware trigger/sounding responsibilities. MU EDCA, TWT, spatial reuse and larger BA windows are not integrated there. | [Common admission](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/ieee80211_ht20.c), [iwx negotiation](https://github.com/oxtech-ember/EmberBSD/blob/main/ember/development/iwx-be200/src/if_iwx_ht.h), [integration limits](https://github.com/oxtech-ember/EmberBSD/blob/main/ember/development/iwx-be200/README.md) |
 | 802.11be / EHT | No shared native EHT contract. Experimental `iwx` has opt-in single-link 5 GHz EHT at 80/160 MHz. MLO, puncturing, 320 MHz and 6 GHz are absent from that path. | [EHT admission and limits](https://github.com/oxtech-ember/EmberBSD/blob/main/ember/development/iwx-be200/src/if_iwx_ht.h) |
