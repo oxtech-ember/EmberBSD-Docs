@@ -120,6 +120,32 @@ a Neighbor Report, and an explicit client-initiated roam each answer a different
 See the [station management contract](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/docs/station-management.md)
 and [shared supplicant recipe](https://github.com/oxtech-ember/EmberBSD-Ports/tree/main/pkgsrc/net/wpa_supplicant).
 
+### Fast Transition (802.11r)
+
+k/v help the supplicant choose a target. A move without Fast Transition (FT) is still a new
+association with a full SAE exchange and a four-way handshake. With FT-SAE, the station derives
+the keys for the target from the key hierarchy of its current association. The move then needs
+one authentication exchange and one reassociation. Both access points must advertise the same
+Mobility Domain and share FT key material with each other.
+
+The roles stay as for SAE. The supplicant builds and checks every FT element and derives the
+keys. The BSD backend carries FT frames over the existing external SAE channel. The adapter
+asks its firmware for the reassociation and holds keys back until the reassociation completes.
+An adapter advertises the FT capability only when its firmware can carry the whole exchange.
+Without that capability, the supplicant does not offer FT key management. A refused FT
+authentication falls back to a full SAE association.
+
+The AIC8800DC FullMAC adapter is the first provider. Its firmware cannot send FT
+authentication frames, so the adapter starts the move as an external authentication. After
+the target accepts the exchange, it requests a reassociation without authentication. It
+supplies the supplicant's reassociation elements, which the FTE MIC covers.
+[AIC FT-SAE path](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/dev/sdmmc/docs/aicwf-sae.md#80211r-ft-sae)
+
+To demonstrate an FT move, check the following: the target BSSID, FT-SAE as the negotiated
+key management, a reassociation with no four-way handshake, and working data traffic. Where
+the access point keeps a log, also check its record of the FT authentication. A short
+reconnect alone does not prove FT.
+
 ## Who owns transmit encryption
 
 For native SAE, the same owner encrypts pairwise data and robust unicast management
@@ -157,12 +183,12 @@ An adapter must supply the missing hardware operations before it advertises a fe
 | 802.11i / RSN (WPA2) | Supplicant key management and driver-selected ciphers; CCMP is the baseline for the modern station paths described here. | [Crypto](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/docs/net80211-crypto.md) |
 | WPA3-Personal / SAE and 802.11w PMF | Host SAE/EAPOL with a selected CCMP, required-PMF, BIP-CMAC-128 profile. Native and FullMAC use different key/crypto lifetimes. This does not establish WPA3-Enterprise support. | [SAE](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/docs/sae.md), [BIP](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/docs/net80211-bip.md) |
 | 802.11k / 802.11v | Station transport for Neighbor Reports and BSS Transition Management, with connected scans and host candidate selection on implemented adapters. Not every RRM or WNM operation. | [Station management](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/docs/station-management.md), [host roaming](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/dev/ic/docs/bwfm-kv.md) |
-| 802.11r / Fast Transition | The documented k/v path performs a new association. It does not supply FT roaming. | [Roaming boundary](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/dev/ic/docs/bwfm-kv.md) |
+| 802.11r / Fast Transition | FT-SAE over the air through the BSD external SAE channel, on adapters that advertise the FT capability (currently the AIC8800DC FullMAC). Other adapters perform a new association. FT over the DS, FT-PSK and FT with EAP are not provided. | [FT boundary](#fast-transition-80211r), [SAE request channel](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/ieee80211_ioctl.h), [AIC provider](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/dev/sdmmc/docs/aicwf-sae.md#80211r-ft-sae) |
 | 802.11h functions | Native Quiet and channel-switch announcements can withdraw transmission through a provider. The experimental DFS-slave profile is not a DFS-master radar detector or a complete spectrum-management implementation. | [TX withdrawal](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/dev/ic/docs/rtw88-tx-quiet.md), [experimental channel profile](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/dev/ic/docs/rtl8822ce-wifi5-experiment.md) |
 | 802.11ax / HE | No shared native HE negotiation/provider contract. Experimental `iwx` has opt-in 5 GHz HE up to 160 MHz, with firmware trigger/sounding responsibilities. MU EDCA, TWT, spatial reuse and larger BA windows are not integrated there. | [Common admission](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/ieee80211_ht20.c), [iwx negotiation](https://github.com/oxtech-ember/EmberBSD/blob/main/ember/development/iwx-be200/src/if_iwx_ht.h), [integration limits](https://github.com/oxtech-ember/EmberBSD/blob/main/ember/development/iwx-be200/README.md) |
 | 802.11be / EHT | No shared native EHT contract. Experimental `iwx` has opt-in single-link 5 GHz EHT at 80/160 MHz. MLO, puncturing, 320 MHz and 6 GHz are absent from that path. | [EHT admission and limits](https://github.com/oxtech-ember/EmberBSD/blob/main/ember/development/iwx-be200/src/if_iwx_ht.h) |
 | 6 GHz / Wi-Fi 6E | No integrated native 6 GHz channel, discovery and association path in the reviewed stack. Firmware channel entries alone are insufficient. HE on 5 GHz does not establish 6 GHz support. | [Channel model](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/_ieee80211.h), [iwx integration](https://github.com/oxtech-ember/EmberBSD/blob/main/ember/development/iwx-be200/src/if_iwx.c) |
-| OWE, FT-SAE and WPA3-Enterprise suites | No end-to-end profile in the reviewed native SAE contract and BSD supplicant integration. The full supplicant build includes EAP methods; this does not establish these additional AKMs or PMF/cipher combinations. | [Selected RSN profile](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/ieee80211_rsn.h), [BSD backend](https://github.com/oxtech-ember/EmberBSD-Ports/tree/main/pkgsrc/net/wpa_supplicant), [build profiles](https://github.com/oxtech-ember/EmberBSD/blob/main/external/bsd/wpa/bin/wpa_supplicant/Makefile) |
+| OWE and WPA3-Enterprise suites | No end-to-end profile in the reviewed native SAE contract and BSD supplicant integration. The full supplicant build includes EAP methods; this does not establish these additional AKMs or PMF/cipher combinations. | [Selected RSN profile](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/ieee80211_rsn.h), [BSD backend](https://github.com/oxtech-ember/EmberBSD-Ports/tree/main/pkgsrc/net/wpa_supplicant), [build profiles](https://github.com/oxtech-ember/EmberBSD/blob/main/external/bsd/wpa/bin/wpa_supplicant/Makefile) |
 
 Native HT/VHT has deliberate standards deviations in
 [mixed-mode protection](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/docs/net80211-vht-ies.md#deviation-ht-protection-mode-3)
@@ -196,7 +222,7 @@ FullMAC adapters report firmware-negotiated results and ownership explicitly, wi
 | 6 GHz discovery and channel control | Represent band/frequency separately from channel number; validate discovery, security profile, channel width and transmit restrictions together | Supply NVM/firmware constraints and current regulatory results; execute only admitted scan and channel requests |
 | EHT puncturing and 320 MHz | Validate the whole channel layout, disabled subchannels and negotiated rates against regulatory and peer limits | Program the exact supported layout; reject unsupported operations before transmission |
 | MLO | Add an explicit multi-link device/peer owner with subordinate link lifetimes, TID-to-link mapping and cipher-defined key/PN/replay relationships | Expose link handles and queue constraints; report per-link events under the parent association identity |
-| FT roaming and additional RSN profiles | Keep authentication, credentials and roam policy in the supplicant; extend common association/key transitions and PMF/cipher validation | Transport the selected authentication/action exchange and install its keys; never infer FT from a fast reconnect |
+| FT for native adapters, FT over the DS and additional RSN profiles | Keep authentication, credentials and roam policy in the supplicant; extend common association/key transitions and PMF/cipher validation, as the FullMAC FT-SAE path already does through the SAE channel | Transport the selected authentication/action exchange and install its keys; never infer FT from a fast reconnect |
 
 For MLO, single-link EHT remains a useful first stage. Do not model multiple links as unrelated interfaces
 sharing a password: link removal, queued packets and security state must remain bound to the parent connection.
@@ -213,7 +239,7 @@ Replacing the whole stack would also require migrating working native and FullMA
 
 Recommended order: qualify TX offload and protected aggregation on the radio first; consolidate common mode/channel negotiation
 while moving existing consumers; then qualify single-link HE/EHT. Add 6 GHz, puncturing and MLO through their explicit contracts.
-FT and additional authentication profiles can progress in the supplicant/common security owner independently.
+Native FT and additional authentication profiles can progress in the supplicant/common security owner independently.
 For each step, test the shared mechanism and adapter errors before physical acceptance; keep unsupported capabilities disabled.
 
 ## Adding a driver
