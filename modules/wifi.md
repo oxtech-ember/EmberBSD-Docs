@@ -120,6 +120,28 @@ a Neighbor Report, and an explicit client-initiated roam each answer a different
 See the [station management contract](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/docs/station-management.md)
 and [shared supplicant recipe](https://github.com/oxtech-ember/EmberBSD-Ports/tree/main/pkgsrc/net/wpa_supplicant).
 
+### Signal and background scans
+
+A station can also leave a weak AP on its own. With `bgscan` set, wpa_supplicant
+scans in the background, more often while the signal is below a threshold:
+
+```
+network={
+    ssid="example"
+    bgscan="simple:30:-65:300"
+}
+```
+
+Here the supplicant scans every 30 seconds below -65 dBm and every 300 seconds
+above it, and roams when a scan finds a clearly better AP. The supplicant
+compares the threshold with the signal from the driver. On adapters that return
+the station signal block, currently AIC, `wpa_cli signal_poll` shows the signal,
+its average, the channel width and the centre frequency. The BSD backend polls
+that signal every 2 seconds for the threshold, because the kernel sends no
+threshold events. Other adapters report no signal, and `bgscan` then scans at
+the short interval only.
+[Station signal](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/net80211/docs/station-management.md#station-signal)
+
 ### Fast Transition (802.11r)
 
 k/v help the supplicant choose a target. A move without Fast Transition (FT) is still a new
