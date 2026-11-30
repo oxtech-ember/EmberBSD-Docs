@@ -141,7 +141,8 @@ the target accepts the exchange, it requests a reassociation without authenticat
 supplies the supplicant's reassociation elements, which the FTE MIC covers. FT-PSK joins
 otherwise follow the WPA2 path. The external authentication channel has a separate FT-PSK
 mode, which carries only the FT frames of a transition. Only adapters with the FT
-capability accept that mode.
+capability accept that mode. The SDIO AIC8800D80 does not advertise FT: its firmware completes FT
+authentication but never sends the reassociation.
 [AIC FT-SAE path](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/dev/sdmmc/docs/aicwf-sae.md#80211r-ft-sae-and-ft-psk)
 
 To demonstrate an FT move, check the following: the target BSSID, FT-SAE as the negotiated
