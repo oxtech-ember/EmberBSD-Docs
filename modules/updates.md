@@ -57,14 +57,29 @@ With a local kernel, status reports an OS hold. Compatible package updates can p
 | Installed profile | Result |
 | --- | --- |
 | Single root | The service updates installed packages in place. Each successful registration is visible immediately. An interruption can leave a partially applied package selection. For an OS upgrade, use the profile's separate installation procedure. |
-| Two FFS roots with a qualified boot adapter | Both package-only and OS updates prepare a complete inactive root. The running root stays available until a trial passes. |
+| Embedded system with two FFS roots | Stage the OS, installed packages and their registrations on the spare root. The application and OS can roll back together. |
+| Workstation with two FFS roots and a shared data volume | Stage the OS separately. An OS-only trial uses the installed package tree on the data volume. Store updates prepare a separate package tree there. The two system roots mount the same home directories. |
 
-For a package-only update, the installer compares the spare root with a snapshot of the running system.
+Both two-slot profiles require a qualified boot adapter. The installed storage
+profile selects the behavior on any supported CPU architecture. The signed
+release, target checks, confirmation and hardware reset contract are common.
+
+For an embedded package-only update, the installer compares the spare root with a snapshot of the running system.
 It keeps matching files on the spare root, removes stale entries and copies changes, including local settings.
 The comparison takes time even for a small package, but saves writes to the device.
 On an empty spare root every file must be copied.
 After a forced restart the spare file system can fail its check. The installer then creates a fresh one and copies the snapshot.
 The package and its registration change together on the spare root. A failed trial returns to the previous versions of both.
+
+On a workstation the system roots contain the base, kernel and local OS configuration.
+Size them for installation and update staging. Allocate the other space to
+the data volume. Application files, their package database and personal files
+can then share capacity. An OS-only release keeps the current applications
+in place. The Store installs a changed package and its registration in the
+candidate package tree before activation. A failed trial can still select the
+previous package tree. User documents stay current across both boots.
+Applications that change their document or database formats need their own
+migration and recovery path. See the [workstation storage contract](https://github.com/oxtech-ember/EmberBSD/blob/main/usr.sbin/ember-update/README.md#workstation-storage).
 
 On two-slot systems the installer compares the previous and new distribution defaults with the site's configuration.
 A conflicting edit stops preparation. The service arms the loader only after it verifies the installation receipt.
