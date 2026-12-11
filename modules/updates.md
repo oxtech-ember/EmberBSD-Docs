@@ -29,18 +29,22 @@ After an unconfirmed trial, the loader selects the confirmed local root on the n
 ## Enable automatic updates
 
 Enrolled images start `/etc/rc.d/ember_update` after networking and TLS initialization.
-The service checks at boot and then hourly. It retries delivery failures.
+The service checks at boot and then hourly for eligible work. It retries delivery failures.
+Automatic OS checks have their own daily schedule.
+The default package interval is `hourly`. Set `ember_update_packages_interval=daily` for daily Store updates.
+Manual checks and installations follow their own commands and do not reset the automatic schedule.
 A device that loses time while powered off can temporarily reject a new signed channel.
 Check UTC with `date -u`. If NTP is enabled, `ntpq -pn` shows the selected peer.
 After the clock synchronizes, the service retries automatically. If the channel has expired at the correct time, the publisher must refresh it.
 At boot, the rc script also checks an already staged trial when periodic updates are disabled.
 The image supplies `/etc/ember-update-profile.json`. Administrators set policy in `/etc/rc.conf`.
-This example selects the current channel and permits automatic restarts between 01:00 and 04:00 local time.
+This example selects the current channel, daily package updates and a restart window from 01:00 to 04:00 local time.
 
 ```sh
 certctl_init=YES
 ember_update=YES
 ember_update_packages=YES
+ember_update_packages_interval=daily
 ember_update_os=YES
 ember_update_channel=current
 ember_update_reboot="01:00-04:00"
@@ -49,6 +53,7 @@ ember_update_reboot="01:00-04:00"
 The default restart policy is `ask`. A prepared update waits for an authorized restart.
 Run `ember-update status` and `ember-update history` as an ordinary user.
 As root, run `ember-update check` to refresh the selection or `ember-update apply` to install it.
+Manual and background installations use the same lock.
 With a local kernel, status reports an OS hold. Compatible package updates can proceed.
 [Service startup](https://github.com/oxtech-ember/EmberBSD/blob/main/etc/rc.d/ember_update) · [Client settings and commands](https://github.com/oxtech-ember/EmberBSD/blob/main/usr.sbin/ember-update/README.md)
 
@@ -78,6 +83,9 @@ can then share capacity. An OS-only release keeps the current applications
 in place. The Store installs a changed package and its registration in the
 candidate package tree before activation. A failed trial can still select the
 previous package tree. User documents stay current across both boots.
+On a workstation with `shared_data` and daily package checks, an automatic pass handles only the OS when both checks are due.
+This pass checks the kernel, drivers and base as part of the OS release.
+The Store check remains due for the next eligible pass. If the OS pass prepares a slot, the Store waits for confirmation or rollback.
 Applications that change their document or database formats need their own
 migration and recovery path. See the [workstation storage contract](https://github.com/oxtech-ember/EmberBSD/blob/main/usr.sbin/ember-update/README.md#workstation-storage).
 
