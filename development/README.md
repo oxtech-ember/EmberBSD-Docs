@@ -64,12 +64,12 @@ the device interfaces and resource use on the intended hardware.
 
 ### Fast application iteration
 
-For an independent CMake application, use the SDK application workflow.
+Use the SDK application workflow for CMake, Meson, Cargo, Go and Python projects.
 Keep the application's language, build system, tests, license, and publication scope.
 Record its name, target, required Ports package roots, and optional compiler cache setting in its manifest.
-Prepare only those dependencies, then build and run CTest on the development host.
+Prepare only those dependencies. Distinguish host tests from cross-compiled target tests.
 Use a declared test adapter for checks that execute target binaries.
-Use an explicitly selected device for a target run or SSH GDB session.
+Select the target device explicitly. SSH reuses the connection and transfers a changed application once.
 Keep symbolization local to the built executable and its debug information.
 Use a separate Release build and test pass before a release.
 That pass does not sign or publish an application.

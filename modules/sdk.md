@@ -15,7 +15,7 @@ It does not own another compiler recipe or a separate libc implementation.
 | Package client | Signed catalog access, binary selection, installation, and source-build delegation |
 | Build workspace | Reusable objects, package state, and artifacts for a target |
 | Release tools | Compose, verify, sign, and publish declared artifact inventories |
-| Application workflow | Prepare declared dependencies, build and test application source, run or debug on a selected device |
+| Application workflow | Prepare declared dependencies, build and test application source, run on a selected device and resolve ELF addresses locally |
 
 Host identity, target ABI, compiler family, and package roots are separate inputs.
 Clang/LLVM is the default compiler family; a platform can select GCC explicitly.
@@ -67,19 +67,19 @@ A build that uses a host prefix or a sysroot reads it.
 A write into a prefix that another build reads stops before its first change.
 The installs of the reading build continue.
 Ports package inputs do not include the sysroot:
-see [revision-only changes](https://github.com/oxtech-ember/EmberBSD-Ports/blob/main/profiles/common-build-tools/cross/README.md#revision-only-changes)
+see [revision-only changes](https://github.com/oxtech-ember/EmberBSD-Ports/blob/main/profiles/common-build-tools/cross/docs/reuse-key.md#revision-only-changes)
 for a rebuild after an OS ABI change.
 
 ## Current boundary
 
 Host SDK tools exist. Supported host operations differ; consult the host-platform contract.
 The optional QML compiler emits C scene data for the [embedded renderer](runtime.md).
-The SDK application workflow provides host-side iteration and selected-device run/debug commands.
+The SDK application workflow provides incremental builds for CMake, Meson, Go, Cargo and Python.
 It does not define a stable general-purpose application API, application package format, or device runtime.
 The workflow's Release build and tests do not sign or publish the application.
 The [application guide](https://github.com/oxtech-ember/EmberBSD-SDK/blob/main/docs/applications.md)
 defines the current commands and client requirements.
-The installed SDK client 0.27 does not provide these application commands.
+For client 0.27, follow the guide to run the source client alongside the installed bootstrap.
 
 ## Read the owner
 
