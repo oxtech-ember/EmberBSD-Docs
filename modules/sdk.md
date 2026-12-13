@@ -28,7 +28,16 @@ Reuse compatible installed packages, shared caches, and build outputs.
 The package version, target ABI, and recorded build inputs serve different purposes.
 
 Binary client operations and source builds have different prerequisites.
-First installation uses a supported bootstrap path.
+On Darwin the native SDK defaults to `/opt/emberbsd`. The installer can select another path.
+The bootstrap and prepared copies use one manifest. The client binds literal
+paths at each new location. Package installation hooks run on first installation.
+Follow the [relocation procedure](https://github.com/oxtech-ember/EmberBSD-SDK/blob/main/docs/distribution.md#qualify-relocation-and-host-platforms)
+for the installed client version.
+
+Keep project work directories separate. Reuse the Ports export, compiler cache
+and packages with compatible [input keys](https://github.com/oxtech-ember/EmberBSD-SDK/blob/main/docs/input-keys.md).
+A different checkout or profile directory does not change a package key.
+A change to the target ABI or an effective build option can change it.
 Signing and publication are maintainer operations, separate from ordinary package selection and installation.
 
 ## Build architecture
