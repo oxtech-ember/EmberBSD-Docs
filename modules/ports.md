@@ -40,6 +40,12 @@ Common recipes and patches remain shared.
 The SDK frontend requests a selection and delegates source planning/building to Ports.
 The OS retains its native build integration, headers, and base ABI.
 An application consumes the common dependencies instead of maintaining a private recipe copy.
+The SDK application manifest declares only the package roots that the application needs.
+The dependency step resolves those roots through current Ports recipes and their shared patches.
+Application builds and tests use the prepared host tools and target sysroot.
+They do not create another dependency catalog or replace package recipe builds.
+Read the [SDK application guide](https://github.com/oxtech-ember/EmberBSD-SDK/blob/main/docs/applications.md)
+for the current iteration workflow.
 
 The SDK client prefers a compatible installed package, then a signed binary, then an available source-build path.
 Signature or integrity failure is an error; it does not request a source fallback.

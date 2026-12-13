@@ -15,6 +15,7 @@ It does not own another compiler recipe or a separate libc implementation.
 | Package client | Signed catalog access, binary selection, installation, and source-build delegation |
 | Build workspace | Reusable objects, package state, and artifacts for a target |
 | Release tools | Compose, verify, sign, and publish declared artifact inventories |
+| Application workflow | Prepare declared dependencies, build and test application source, run or debug on a selected device |
 
 Host identity, target ABI, compiler family, and package roots are separate inputs.
 Clang/LLVM is the default compiler family; a platform can select GCC explicitly.
@@ -73,8 +74,12 @@ for a rebuild after an OS ABI change.
 
 Host SDK tools exist. Supported host operations differ; consult the host-platform contract.
 The optional QML compiler emits C scene data for the [embedded renderer](runtime.md).
-The stable general-purpose application API and application package contract remain design work.
-The name SDK therefore does not imply an implemented universal device API.
+The SDK application workflow provides host-side iteration and selected-device run/debug commands.
+It does not define a stable general-purpose application API, application package format, or device runtime.
+The workflow's Release build and tests do not sign or publish the application.
+The [application guide](https://github.com/oxtech-ember/EmberBSD-SDK/blob/main/docs/applications.md)
+defines the current commands and client requirements.
+The installed SDK client 0.27 does not provide these application commands.
 
 ## Read the owner
 
