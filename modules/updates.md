@@ -52,7 +52,8 @@ ember_update_reboot="01:00-04:00"
 
 The default restart policy is `ask`. A prepared update waits for an authorized restart.
 Run `ember-update status` and `ember-update history` as an ordinary user.
-As root, run `ember-update check` to refresh the selection or `ember-update apply` to install it.
+As root, run `ember-update` without arguments to update manually. It checks the channel, installs the selection and restarts at once when the new slot needs a restart.
+Running the command is the consent to restart; `ember_update_reboot` governs only the service and the Store.
 Manual and background installations use the same lock.
 With a local kernel, status reports an OS hold. Compatible package updates can proceed.
 [Service startup](https://github.com/oxtech-ember/EmberBSD/blob/main/etc/rc.d/ember_update) · [Client settings and commands](https://github.com/oxtech-ember/EmberBSD/blob/main/usr.sbin/ember-update/README.md)
