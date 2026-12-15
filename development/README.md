@@ -66,8 +66,10 @@ the device interfaces and resource use on the intended hardware.
 
 Use the SDK application workflow for CMake, Meson, Cargo, Go and Python projects.
 Keep the application's language, build system, tests, license, and publication scope.
-Record its name, target, required Ports package roots, and optional compiler cache setting in its manifest.
-Prepare only those dependencies. Distinguish host tests from cross-compiled target tests.
+Record the project name, backend, target and required Ports package roots in the manifest.
+Prepare dependencies when the selection changes. Refresh Cargo or Go modules when their inputs change.
+Reuse the project build directory after each edit. The SDK configures the compiler cache for CMake and Meson.
+Distinguish host tests from cross-compiled target tests.
 Use a declared test adapter for checks that execute target binaries.
 Select the target device explicitly. SSH reuses the connection and transfers a changed application once.
 Keep symbolization local to the built executable and its debug information.
@@ -78,7 +80,6 @@ Ports remains the owner of shared recipes, upstream patches, and dependency vers
 An application lists package roots. Ports maintains the dependency recipes.
 The [SDK application guide](https://github.com/oxtech-ember/EmberBSD-SDK/blob/main/docs/applications.md)
 defines exact commands and requirements.
-The installed SDK client 0.27 does not provide the application commands. Use an updated client.
 
 ## A subsystem or driver change
 

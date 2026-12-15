@@ -29,7 +29,9 @@ Reuse compatible installed packages, shared caches, and build outputs.
 The package version, target ABI, and recorded build inputs serve different purposes.
 
 Binary client operations and source builds have different prerequisites.
-On Darwin the native SDK defaults to `/opt/emberbsd`. The installer can select another path.
+The [Darwin installer](https://github.com/oxtech-ember/EmberBSD-SDK/blob/main/docs/bootstrap-client.md)
+uses a directory in the SDK owner's home by default. The owner can choose another prefix.
+An existing SDK can stay at its current path.
 The bootstrap and prepared copies use one manifest. The client binds literal
 paths at each new location. Package installation hooks run on first installation.
 Follow the [relocation procedure](https://github.com/oxtech-ember/EmberBSD-SDK/blob/main/docs/distribution.md#qualify-relocation-and-host-platforms)
@@ -79,7 +81,8 @@ It does not define a stable general-purpose application API, application package
 The workflow's Release build and tests do not sign or publish the application.
 The [application guide](https://github.com/oxtech-ember/EmberBSD-SDK/blob/main/docs/applications.md)
 defines the current commands and client requirements.
-For client 0.27, follow the guide to run the source client alongside the installed bootstrap.
+A compatible bootstrap supplies the application commands.
+An existing installation can run a signed client archive with its own Python interpreter.
 
 ## Read the owner
 
