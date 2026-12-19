@@ -26,12 +26,14 @@ The scheduler decides when a CPU can rest. Callouts manage timeouts and cancella
 The [clock interrupt queue](https://github.com/oxtech-ember/EmberBSD/blob/main/share/man/man9/clockintr.9) selects the next deadline on each CPU.
 Each timer driver programs its own hardware. An earlier request from another CPU can wake the owner.
 
-With a one-shot timer, an idle secondary CPU can defer its regular tick and account for missed periods on wake.
-The primary CPU keeps the system tick. Profiling can require regular ticks on all CPUs.
-Platforms with periodic timers retain tick-based waits. Applications use the same sleep interfaces in either mode.
+With one-shot timers, each idle CPU can defer its regular tick until the next deadline.
+The primary CPU also observes the timecounter update deadline.
+An independent counter keeps time and supplies the system tick count while the primary CPU sleeps.
+Each CPU accounts for idle periods on wake. Profiling or hardware requirements can keep periodic ticks active.
+Applications use the same sleep interfaces in either mode.
 
 Arm PSCI lets a CPU power down when its next deadline permits.
-The primary CPU covers secondary deadlines and keeps the system tick.
+The primary CPU covers deadlines for secondary CPUs that stop their local timers.
 A separate timer must deliver a test interrupt to the primary before the kernel allows cluster idle.
 On supported systems, `machdep.psci_cluster=1` permits cluster requests. The default is off.
 Firmware selects the shared state. A CPU resume alone cannot establish cluster residency.
