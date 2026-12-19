@@ -49,6 +49,13 @@ provides the interfaces selected by the language standard and target headers.
 For example, C23 programs can use [call_once](https://github.com/oxtech-ember/EmberBSD/blob/main/lib/libpthread/call_once.3)
 from libc without linking libpthread. Link libpthread when the program creates threads.
 
+Use a [robust mutex](https://github.com/oxtech-ember/EmberBSD/blob/main/lib/libpthread/pthread_mutex.3)
+when the next owner must know that a thread died while holding the lock.
+The kernel reports owner death through libpthread.
+The application checks the data and repairs any damage before it marks the mutex consistent.
+[Sharing a mutex between processes](https://github.com/oxtech-ember/EmberBSD/blob/main/lib/libpthread/pthread_mutexattr.3)
+is a separate choice and requires shared memory.
+
 Choose the application layer to suit the interface:
 
 - A console command or background service can call BSD interfaces directly
