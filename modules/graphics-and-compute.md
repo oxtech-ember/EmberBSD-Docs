@@ -40,6 +40,18 @@ This shows a direct display session. An offscreen application uses only the rend
 A nested compositor presents through a host window system instead of owning KMS.
 GPU and display may share a chip or be separate devices; their buffer compatibility still needs checking.
 
+## Startup and idle devices
+
+A system without a monitor can still run GPU workloads.
+Select rendering and display support independently when the platform permits it.
+A display profile can reserve memory for a monitor connected after boot.
+
+A GPU that starts at root mount needs its firmware on each bootable root.
+Validate the file before requesting power and confirm the device identity before DMA.
+On failure, release only resources that the device no longer owns.
+A disconnected display needs only the resources required to detect a connection.
+Recheck its power and clock requirements before enabling output.
+
 ## Module responsibilities
 
 | Module and owner | Responsibility | Boundary for a new driver |
