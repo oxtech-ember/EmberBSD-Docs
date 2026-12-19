@@ -17,6 +17,16 @@ Desktop sessions, Spark and the [embedded QML renderer](runtime.md) are optional
 A bootable composition still needs the selected architecture, boot path, drivers, and root filesystem.
 Small-memory targets can have narrower supported configurations.
 
+## Memory ownership
+
+UVM tracks swap space by page offset within an anonymous object.
+Wiring a page releases its own swap slot. Discarding a range removes its slot references.
+Other pages keep their backing storage.
+
+On AArch64, the native pmap synchronizes cached RAM when it adds or removes an uncached mapping.
+Avoid writes through a cached alias while the uncached mapping is active.
+Drivers still use `bus_dmamap_sync` when ownership passes between the CPU and a device.
+
 ## Source map
 
 | Path in the OS repository | Responsibility |
