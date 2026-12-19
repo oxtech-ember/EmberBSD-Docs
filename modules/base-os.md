@@ -17,6 +17,19 @@ Desktop sessions, Spark and the [embedded QML renderer](runtime.md) are optional
 A bootable composition still needs the selected architecture, boot path, drivers, and root filesystem.
 Small-memory targets can have narrower supported configurations.
 
+## Time and idle CPUs
+
+A timecounter measures elapsed time. A timer interrupts a CPU when work is due.
+These functions must remain independent so time can advance while a CPU sleeps.
+
+The scheduler decides when a CPU can rest. Callouts manage timeouts and cancellation.
+The [clock interrupt queue](https://github.com/oxtech-ember/EmberBSD/blob/main/share/man/man9/clockintr.9) selects the next deadline on each CPU.
+Only the local timer driver programs the hardware. An earlier request from another CPU can wake the owner.
+
+With a one-shot timer, an idle secondary CPU can defer its regular tick and account for missed periods on wake.
+The primary CPU keeps the system tick. Profiling can require regular ticks on all CPUs.
+Platforms with periodic timers retain tick-based waits. Applications use the same sleep interfaces in either mode.
+
 ## Memory ownership
 
 UVM tracks swap space by page offset within an anonymous object.
