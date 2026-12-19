@@ -157,6 +157,10 @@ against EmberBSD [`230bbbc0`](https://github.com/oxtech-ember/EmberBSD/commit/23
 the kernel guide, `sys/arch/evbarm/conf/EMBER64` and `ember/build-kernel.sh`.
 It adds no new build result.
 
+The [CPU idle section](modules/base-os.md#time-and-idle-cpus) uses
+[EmberBSD c69f9c68e865](https://github.com/oxtech-ember/EmberBSD/tree/c69f9c68e865559a873c31029a729617407a639c)
+for timer ownership, PSCI core power-down and interrupt restoration.
+
 ## Input review
 
 The [input chapter](modules/input.md) was checked on 2026-11-24 against:

@@ -30,6 +30,12 @@ With a one-shot timer, an idle secondary CPU can defer its regular tick and acco
 The primary CPU keeps the system tick. Profiling can require regular ticks on all CPUs.
 Platforms with periodic timers retain tick-based waits. Applications use the same sleep interfaces in either mode.
 
+A deferred tick can let a secondary CPU power down through Arm PSCI.
+The board must describe a state that accepts an interprocessor wake signal.
+If the local timer stops, the primary CPU covers the deadline. The sleeping CPU still owns its queue.
+On wake, the kernel restores the CPU and interrupt priorities before it handles pending work.
+Short waits and unsupported states use the normal idle instruction. Cluster sleep requires a separate wake path.
+
 ## Memory ownership
 
 UVM tracks swap space by page offset within an anonymous object.
