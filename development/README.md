@@ -53,8 +53,13 @@ Use a [robust mutex](https://github.com/oxtech-ember/EmberBSD/blob/main/lib/libp
 when the next owner must know that a thread died while holding the lock.
 The kernel reports owner death through libpthread.
 The application checks the data and repairs any damage before it marks the mutex consistent.
-[Sharing a mutex between processes](https://github.com/oxtech-ember/EmberBSD/blob/main/lib/libpthread/pthread_mutexattr.3)
-is a separate choice and requires shared memory.
+
+Sharing between processes is independent of owner recovery.
+To wait for another process to change shared data, put the
+[mutex](https://github.com/oxtech-ember/EmberBSD/blob/main/lib/libpthread/pthread_mutexattr.3)
+and [condition variable](https://github.com/oxtech-ember/EmberBSD/blob/main/lib/libpthread/pthread_condattr.3)
+in shared memory. Enable process sharing on both objects.
+After each wakeup, check the data again while holding the mutex.
 
 Choose the application layer to suit the interface:
 
