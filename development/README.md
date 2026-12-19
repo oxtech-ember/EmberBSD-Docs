@@ -39,11 +39,15 @@ defines its source-directory boundaries.
 Start with the program that should run on the device. The SDK prepares the
 native build tools and a sysroot for the chosen target. Ports supplies the
 recipes for the compiler, tools and package dependencies. The OS supplies
-the target's system headers, startup objects and libc. A generator runs on
-the development host; the cross-compiler links its output against the target
-sysroot. Only the resulting program and its runtime dependencies need to go
-into the device image. [SDK and toolchain](../modules/sdk.md) ·
-[Package selection](../configuration/packages-and-sdk.md)
+the target headers, startup objects, libc and libpthread. Run generators on
+the host. Link the application against the target sysroot. Install only the
+program and its runtime dependencies on the device.
+[SDK and toolchain](../modules/sdk.md) · [Package selection](../configuration/packages-and-sdk.md)
+
+Use libc and libpthread from the same OS build. Check that the target OS
+provides the interfaces selected by the language standard and target headers.
+For example, C23 programs can use [call_once](https://github.com/oxtech-ember/EmberBSD/blob/main/lib/libpthread/call_once.3)
+from libc without linking libpthread. Link libpthread when the program creates threads.
 
 Choose the application layer to suit the interface:
 
