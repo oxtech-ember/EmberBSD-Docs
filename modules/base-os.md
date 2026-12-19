@@ -22,6 +22,7 @@ Small-memory targets can have narrower supported configurations.
 UVM tracks swap space by page offset within an anonymous object.
 Wiring a page releases its own swap slot. Discarding a range removes its slot references.
 Other pages keep their backing storage.
+If a page is still on loan, UVM wires a private copy and leaves the original with the borrower.
 
 On AArch64, the native pmap synchronizes cached RAM when it adds or removes an uncached mapping.
 Avoid writes through a cached alias while the uncached mapping is active.
