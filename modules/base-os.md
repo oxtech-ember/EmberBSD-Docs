@@ -24,17 +24,23 @@ These functions must remain independent so time can advance while a CPU sleeps.
 
 The scheduler decides when a CPU can rest. Callouts manage timeouts and cancellation.
 The [clock interrupt queue](https://github.com/oxtech-ember/EmberBSD/blob/main/share/man/man9/clockintr.9) selects the next deadline on each CPU.
-Only the local timer driver programs the hardware. An earlier request from another CPU can wake the owner.
+Each timer driver programs its own hardware. An earlier request from another CPU can wake the owner.
 
 With a one-shot timer, an idle secondary CPU can defer its regular tick and account for missed periods on wake.
 The primary CPU keeps the system tick. Profiling can require regular ticks on all CPUs.
 Platforms with periodic timers retain tick-based waits. Applications use the same sleep interfaces in either mode.
 
-A deferred tick can let a secondary CPU power down through Arm PSCI.
-The board must describe a state that accepts an interprocessor wake signal.
-If the local timer stops, the primary CPU covers the deadline. The sleeping CPU still owns its queue.
-On wake, the kernel restores the CPU and interrupt priorities before it handles pending work.
-Short waits and unsupported states use the normal idle instruction. Cluster sleep requires a separate wake path.
+Arm PSCI lets a CPU power down when its next deadline permits.
+The primary CPU covers secondary deadlines and keeps the system tick.
+A separate timer must deliver a test interrupt to the primary before the kernel allows cluster idle.
+On supported systems, `machdep.psci_cluster=1` permits cluster requests. The default is off.
+Firmware selects the shared state. A CPU resume alone cannot establish cluster residency.
+On wake, the interrupt controller restores priorities. Short waits use the normal idle instruction.
+
+CPU frequency and idle depth are independent.
+With `-f`, [powerd](https://github.com/oxtech-ember/EmberBSD/blob/main/usr.sbin/powerd/powerd.8) selects a frequency for each shared clock domain from its busiest CPU.
+The kernel owns voltage sequencing, supported operating points and thermal limits.
+The administrator sets the upper target before starting the service.
 
 ## Memory ownership
 
