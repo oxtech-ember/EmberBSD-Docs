@@ -102,6 +102,10 @@ It separates existing kernel mechanisms from the design obligations of each driv
 The examples establish the named interactions, not complete recovery or hardware support for every adapter.
 No OS build, execution or physical-device acceptance result is added.
 
+The [FUSB302 example](https://github.com/oxtech-ember/EmberBSD/blob/cc13911387bc6e4c3f23cee8805403e68a7fb198/sys/dev/i2c/fusbtc.c)
+uses EmberBSD `cc13911387bc`. The review covers level interrupt masking,
+thread context and polling when an interrupt route is unavailable.
+
 ## Bus and discovery review
 
 The [bus and discovery chapter](modules/buses-and-discovery.md) was checked on 2026-11-15 against EmberBSD

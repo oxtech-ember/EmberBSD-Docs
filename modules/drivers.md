@@ -119,6 +119,15 @@ Masking prevents notifications; it does not drain an executing handler or stop D
 The acknowledgement/rearm sequence depends on the controller and interrupt mode.
 Do not apply a level-triggered sequence unchanged to every MSI/MSI-X path.
 
+For an exclusive level interrupt on a sleepable bus, establish the route masked.
+Install the handler state before enabling delivery. The handler masks the
+line and wakes a thread. The thread services the device and rearms the line.
+A level that stays active requests service again.
+
+For example, the [FUSB302 driver](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/dev/i2c/fusbtc.c)
+uses the same thread for polling when the board lacks a usable interrupt.
+Board wiring belongs in the device tree. The GPIO controller owns pin routing.
+
 ## Queues and completion
 
 A request queue holds work. A hardware ring describes work the device can execute.
