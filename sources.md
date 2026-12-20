@@ -178,4 +178,4 @@ The review describes the mapping mechanism. It claims no physical key result for
 The base client selects packages and OS sets from the signed S3 channel.
 Its contract covers local policy, state, trial confirmation and rollback.
 The rc service orders its first check after TLS trust initialization.
-[OS client](https://github.com/oxtech-ember/EmberBSD/blob/a82d5525ef1a66b4946b498d67b3c17426aff72e/usr.sbin/ember-update/README.md) · [Service ordering](https://github.com/oxtech-ember/EmberBSD/blob/9bc3439c46e/etc/rc.d/ember_update) · [SDK release format](https://github.com/oxtech-ember/EmberBSD-SDK/blob/main/docs/sdk-client.md)
+[OS client](https://github.com/oxtech-ember/EmberBSD/blob/2d137ce06dd080824bc3f10a55405870833a714c/usr.sbin/ember-update/README.md) · [Image mount policy](https://github.com/oxtech-ember/EmberBSD/blob/2d137ce06dd080824bc3f10a55405870833a714c/ember/tools/docs/automatic-system-update.md) · [Service ordering](https://github.com/oxtech-ember/EmberBSD/blob/9bc3439c46e/etc/rc.d/ember_update) · [SDK release format](https://github.com/oxtech-ember/EmberBSD-SDK/blob/main/docs/sdk-client.md)

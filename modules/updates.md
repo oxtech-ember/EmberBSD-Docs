@@ -70,7 +70,9 @@ Both two-slot profiles require a qualified boot adapter. The installed storage
 profile selects the behavior on any supported CPU architecture. The signed
 release, target checks, confirmation and hardware reset contract are common.
 
-An image can keep service state in memory to reduce writes to flash.
+Embedded images with generated mount settings keep runtime files in memory by default.
+The image builder can keep them on disk instead. Mailboxes and mail queues stay on disk in both modes.
+Updates preserve the installed mount settings.
 Slot preparation uses disk space on the active root. Size this root for temporary update files as well as the installed system.
 The installer keeps its work files out of the new root.
 
