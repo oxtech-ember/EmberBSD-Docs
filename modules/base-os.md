@@ -34,6 +34,10 @@ Network protocols own their deadlines. [Route queues](https://github.com/oxtech-
 [Protocol timers](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/sys/protosw.h) run while work remains, such as fragment reassembly or multicast reports.
 Their tick counts cannot measure elapsed time during idle periods.
 
+[TCP](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/netinet/tcp_var.h) reads uptime when it needs a timestamp or an idle interval.
+Its clock keeps half-second units without a periodic wakeup.
+Each connection retains its own deadlines for retransmission and keepalive.
+
 With one-shot timers, each idle CPU can defer its regular tick until the next deadline.
 The primary CPU also observes the timecounter update deadline.
 An independent counter keeps time and supplies the system tick count while the primary CPU sleeps.
