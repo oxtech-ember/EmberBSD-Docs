@@ -70,9 +70,13 @@ Both two-slot profiles require a qualified boot adapter. The installed storage
 profile selects the behavior on any supported CPU architecture. The signed
 release, target checks, confirmation and hardware reset contract are common.
 
-Embedded images with generated mount settings keep runtime files in memory by default.
-The image builder can keep them on disk instead. Mailboxes and mail queues stay on disk in both modes.
-Updates preserve the installed mount settings.
+Embedded images use memory for runtime files, temporary files and logs by default.
+A restart discards these files. Mail and its queues stay on disk.
+On the first boot of an updated slot, the system adopts this policy for the original embedded GPT layout.
+Custom layouts and the previous slot keep their settings.
+Early images did not record a choice to keep files on disk.
+See [mount settings](https://github.com/oxtech-ember/EmberBSD/blob/main/ember/tools/docs/automatic-system-update.md) to keep the old layout or retain only the logs.
+
 Slot preparation uses disk space on the active root. Size this root for temporary update files as well as the installed system.
 The installer keeps its work files out of the new root.
 
