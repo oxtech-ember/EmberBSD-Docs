@@ -70,6 +70,10 @@ Both two-slot profiles require a qualified boot adapter. The installed storage
 profile selects the behavior on any supported CPU architecture. The signed
 release, target checks, confirmation and hardware reset contract are common.
 
+An image can keep service state in memory to reduce writes to flash.
+Slot preparation uses disk space on the active root. Size this root for temporary update files as well as the installed system.
+The installer keeps its work files out of the new root.
+
 For an embedded package-only update, the installer compares the spare root with a snapshot of the running system.
 It keeps matching files on the spare root, removes stale entries and copies changes, including local settings.
 The comparison takes time even for a small package, but saves writes to the device.
