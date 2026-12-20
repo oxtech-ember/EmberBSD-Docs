@@ -13,6 +13,10 @@ Kernel subsystems use internal OS interfaces with explicit locking and resource 
 The kernel, headers, libc, startup objects, and selected runtime must form a compatible target set.
 Host libraries belong to native tools, not target application links.
 
+During [process creation](https://github.com/oxtech-ember/EmberBSD/blob/main/lib/libc/gen/posix_spawn.3), the child applies its attributes before the caller resumes.
+File actions can depend on the caller, for example when opening a FIFO.
+Applications that need setup errors directly can request synchronous completion.
+
 Desktop sessions, Spark and the [embedded QML renderer](runtime.md) are optional consumers of the base OS.
 A bootable composition still needs the selected architecture, boot path, drivers, and root filesystem.
 Small-memory targets can have narrower supported configurations.
@@ -26,11 +30,18 @@ The scheduler decides when a CPU can rest. Callouts manage timeouts and cancella
 The [clock interrupt queue](https://github.com/oxtech-ember/EmberBSD/blob/main/share/man/man9/clockintr.9) selects the next deadline on each CPU.
 Each timer driver programs its own hardware. An earlier request from another CPU can wake the owner.
 
+Network protocols own their deadlines. [Route queues](https://github.com/oxtech-ember/EmberBSD/blob/main/share/man/man9/rt_timer.9) and IPv6 addresses use the next expiration.
+[Protocol timers](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/sys/protosw.h) run while work remains, such as fragment reassembly or multicast reports.
+Their tick counts cannot measure elapsed time during idle periods.
+
 With one-shot timers, each idle CPU can defer its regular tick until the next deadline.
 The primary CPU also observes the timecounter update deadline.
 An independent counter keeps time and supplies the system tick count while the primary CPU sleeps.
 Each CPU accounts for idle periods on wake. Profiling or hardware requirements can keep periodic ticks active.
 Applications use the same sleep interfaces in either mode.
+
+The primary CPU accounts for the first due event at each timer interrupt.
+One interrupt can serve several deadlines. An interrupt during active work does not imply a return from idle.
 
 Arm PSCI lets a CPU power down when its next deadline permits.
 The primary CPU covers deadlines for secondary CPUs that stop their local timers.
