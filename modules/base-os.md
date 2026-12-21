@@ -54,8 +54,11 @@ The primary CPU accounts for the first due event at each timer interrupt.
 One interrupt can serve several deadlines. An interrupt during active work does not imply a return from idle.
 
 Arm PSCI lets a CPU power down when its next deadline permits.
-A secondary CPU keeps its event queue when it stops its timer.
-The primary CPU covers the deadline. It can rearm its timer without waking the secondary CPU.
+A secondary CPU can stop its timer if the primary CPU covers its deadline.
+It keeps its timer running if delegation would interrupt the primary during tickless idle.
+Secondary CPUs can share a wakeup when the gap is too short for another deep sleep.
+Each CPU keeps its queue and runs events only when due.
+
 A separate timer must deliver a test interrupt to the primary before the kernel allows cluster idle.
 On supported systems, `machdep.psci_cluster=1` permits cluster requests. The default is off.
 Firmware selects the shared state. A CPU resume alone cannot establish cluster residency.
