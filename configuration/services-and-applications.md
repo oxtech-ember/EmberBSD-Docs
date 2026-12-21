@@ -24,6 +24,13 @@ Read the implementation's [startup model](https://github.com/oxtech-ember/EmberB
 and [account creation reference](https://github.com/oxtech-ember/EmberBSD/blob/main/usr.sbin/user/useradd.8)
 for exact commands and options. Use the installed manuals for the device's release.
 
+## System mail
+
+The default base omits Postfix. Daily and weekly reports go to `/var/log/daily.out` and `/var/log/weekly.out`.
+Without a mailer, the daily report includes the security checks. Volatile logs disappear on reboot.
+For mail delivery, install a mailer and configure [mailwrapper](https://github.com/oxtech-ember/EmberBSD/blob/main/usr.sbin/mailwrapper/mailer.conf.5) in `/etc/mailer.conf`.
+Image builders can select Postfix with [MKPOSTFIX](https://github.com/oxtech-ember/EmberBSD/blob/main/share/man/man5/mk.conf.5).
+
 ## Network and remote access
 
 A network path needs an attached interface, link authentication where required, an address, routing and name resolution.

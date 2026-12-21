@@ -30,6 +30,10 @@ The scheduler decides when a CPU can rest. Callouts manage timeouts and cancella
 The [clock interrupt queue](https://github.com/oxtech-ember/EmberBSD/blob/main/share/man/man9/clockintr.9) selects the next deadline on each CPU.
 Each timer driver programs its own hardware. An earlier request from another CPU can wake the owner.
 
+Application timers use deadlines on one-shot hardware. Periodic timers count elapsed intervals when delivery is late.
+The [minimum interval](https://github.com/oxtech-ember/EmberBSD/blob/main/share/man/man7/sysctl.7) limits the requested rate.
+It does not guarantee delivery latency. CPU timers still account for processor time in ticks.
+
 Network protocols own their deadlines. [Route queues](https://github.com/oxtech-ember/EmberBSD/blob/main/share/man/man9/rt_timer.9) and IPv6 addresses use the next expiration.
 [Protocol timers](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/sys/protosw.h) run while work remains, such as fragment reassembly or multicast reports.
 Their tick counts cannot measure elapsed time during idle periods.
@@ -39,7 +43,9 @@ Its clock keeps half-second units without a periodic wakeup.
 Each connection retains its own deadlines for retransmission and keepalive.
 
 With one-shot timers, each idle CPU can defer its regular tick until the next deadline.
-The primary CPU also observes the timecounter update deadline.
+The primary CPU updates the [timecounter](https://github.com/oxtech-ember/EmberBSD/blob/main/share/man/man9/timecounter.9) before it can wrap.
+A wide counter allows up to ten seconds between updates. Other deadlines can wake the CPU sooner.
+Clock corrections and leap seconds require updates at second boundaries.
 An independent counter keeps time and supplies the system tick count while the primary CPU sleeps.
 Each CPU accounts for idle periods on wake. Profiling or hardware requirements can keep periodic ticks active.
 Applications use the same sleep interfaces in either mode.
