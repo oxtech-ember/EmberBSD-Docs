@@ -70,6 +70,12 @@ Both two-slot profiles require a qualified boot adapter. The installed storage
 profile selects the behavior on any supported CPU architecture. The signed
 release, target checks, confirmation and hardware reset contract are common.
 
+The signed boot set supplies drivers for its kernel. The installed profile
+specifies which modules the device requires. A release can add an optional
+driver without changing that profile or enabling the driver at startup.
+The [slot installer contract](https://github.com/oxtech-ember/EmberBSD/blob/main/usr.sbin/ember-update/README.md#publication-and-installation)
+also explains how local kernel updates select modules.
+
 Embedded images use memory for runtime files, temporary files and logs by default.
 A restart discards these files. Mail and its queues stay on disk.
 On the first boot of an updated slot, the system adopts this policy for the original embedded GPT layout.
